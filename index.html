@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Dashboard Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+</head>
+
+<body>
+    <!-- Global Admin Button -->
+    <button id="globalAdminBtn" class="global-admin-btn hidden" title="Admin Settings">⚙️</button>
+
+    <!-- Login View -->
+    <div class="login-container" id="loginContainer">
+        <form class="login-card" id="loginForm">
+            <h1 class="login-title">Welcome Back</h1>
+            <p class="login-subtitle">Please enter your details to sign in.</p>
+
+            <div class="input-group">
+                <input type="text" id="username" placeholder="Username" required autocomplete="username">
+            </div>
+
+            <div class="input-group">
+                <input type="password" id="password" placeholder="Password" required autocomplete="current-password">
+            </div>
+
+            <div id="errorMessage" class="error-message"></div>
+
+            <button type="submit" class="login-btn">Login</button>
+        </form>
+    </div>
+
+    <!-- Main Menu (Lobby) -->
+    <div id="mainMenu" class="main-menu hidden">
+        <h1 class="menu-title">Main Menu</h1>
+        <div class="menu-grid">
+            <div class="menu-card" id="menuNewProject">
+                <div class="menu-icon">➕</div>
+                <h3>New Project</h3>
+                <p>Start a new sales campaign</p>
+            </div>
+            <div class="menu-card" id="menuLastProject">
+                <div class="menu-icon">⏱️</div>
+                <h3>Resume</h3>
+                <p id="lastProjectName">Loading...</p>
+            </div>
+            <div class="menu-card" id="menuAllProjects">
+                <div class="menu-icon">📂</div>
+                <h3>All Projects</h3>
+                <p>View dashboard grid</p>
+            </div>
+        </div>
+    </div>
+
+    </div>
+    </div>
+
+    <!-- New Project Wizard (Hidden by default) -->
+    <div id="newProjectWizard" class="wizard-container hidden">
+        <form class="wizard-card" id="newProjectForm">
+            <h1 class="wizard-title">Start New Project</h1>
+
+            <div class="input-group">
+                <label for="projectName">Project Name</label>
+                <input type="text" id="projectName" placeholder="e.g. Summer Renovation" required>
+            </div>
+
+            <div class="input-group">
+                <label for="clientName">Client Name</label>
+                <input type="text" id="clientName" placeholder="e.g. John Doe" required>
+            </div>
+
+            <div class="upload-group">
+                <label>Floorplan</label>
+                <!-- Custom Drop Zone -->
+                <div class="upload-zone" id="uploadZone">
+                    <input type="file" id="floorplanInput" accept="image/*,application/pdf" multiple hidden>
+                    <div class="upload-content" id="uploadContent">
+                        <div class="upload-icon">☁️</div>
+                        <p id="uploadText">Click or Drag Floorplan (Image or PDF)</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="wizard-actions">
+                <button type="button" class="cancel-btn" id="cancelWizardBtn">Cancel</button>
+                <button type="submit" class="create-btn" id="createProjectBtnSubmit">Create Project</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Dashboard View (Hidden by default) -->
+    <div class="dashboard-view hidden" id="dashboardView">
+        <nav class="navbar">
+            <div class="nav-left">
+                <button id="backToMenuBtn" class="nav-btn-back">← Menu</button>
+                <div class="logo">Sales Dashboard</div>
+            </div>
+            <div class="nav-right">
+                <!-- Old admin button removed/hidden, now global -->
+                <button id="logoutBtn" class="nav-btn-logout">Logout</button>
+            </div>
+        </nav>
+
+        <div class="dashboard-content">
+            <h1 class="dashboard-title">Welcome to the Sales Dashboard</h1>
+            <button class="create-project-btn" id="createProjectBtn">Create New Project</button>
+        </div>
+    </div>
+
+    <!-- Editor View (Hidden by default) -->
+    <div class="editor-view hidden" id="editorView">
+        <header class="editor-header">
+            <div class="header-left">
+                <button id="backToMenuFromEditorBtn" class="nav-btn-back-small">← Exit</button>
+                <div class="project-info">
+                    <h2 id="editorProjectName">Project Name</h2>
+                    <span id="editorClientName" class="client-subtitle">Client Name</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <!-- Future tools like Save/Export could go here -->
+            </div>
+        </header>
+
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <label>Active Floor</label>
+                <select id="floorSelector" class="floor-selector">
+                    <!-- Floors populated by JS -->
+                </select>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>Tools</h3>
+                <button id="drawRoomBtn" class="tool-btn">
+                    <span class="icon">✏️</span> Draw Room
+                </button>
+                <button id="saveRoomBtn" class="tool-btn"
+                    style="display: none; background: #28a745; color: white; border-color: #28a745; margin-top: 10px;">
+                    <span class="icon">✅</span> Save Room
+                </button>
+            </div>
+
+            <div class="sidebar-section">
+                <!-- Tabs -->
+                <div class="sidebar-tabs">
+                    <button id="tabRoomsBtn" class="tab-btn active">Rooms</button>
+                    <button id="tabCatalogBtn" class="tab-btn">Catalog</button>
+                </div>
+
+                <!-- Tab Content: Rooms -->
+                <div id="tabRoomsContent" class="tab-content active">
+                    <div id="roomList" class="room-list">
+                        <!-- Rooms list -->
+                    </div>
+                </div>
+
+                <!-- Tab Content: Catalog -->
+                <div id="tabCatalogContent" class="tab-content hidden">
+                    <div id="deviceCatalog" class="catalog-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="editor-workspace" id="editorWorkspace">
+            <div class="map-viewport" id="mapViewport">
+                <div class="map-content" id="mapContent">
+                    <img id="editorFloorImage" src="" alt="Floorplan">
+                    <svg id="editorOverlay" class="editor-overlay"></svg>
+                </div>
+
+                <div class="zoom-controls">
+                    <button id="rotateLeftBtn" class="zoom-btn">↺</button>
+                    <button id="rotateRightBtn" class="zoom-btn">↻</button>
+                    <button id="zoomInBtn" class="zoom-btn">+</button>
+                    <button id="zoomOutBtn" class="zoom-btn">-</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Admin Panel Modal (Hidden by default) -->
+    <div id="adminPanel" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>User Management</h2>
+                <button id="closeAdminPanel" class="close-btn">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <!-- User List -->
+                <div class="section">
+                    <h3>Existing Users</h3>
+                    <div id="userList" class="user-list">
+                        <!-- Users will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Add User -->
+                <div class="section">
+                    <h3>Add New User</h3>
+                    <form id="addUserForm" class="admin-form">
+                        <input type="text" id="newUsername" placeholder="Username" required>
+                        <input type="password" id="newPassword" placeholder="Password" required>
+                        <select id="newRole">
+                            <option value="user">User</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                        <button type="submit" class="action-btn add-btn">Add User</button>
+                    </form>
+                </div>
+
+                <!-- Change Admin Password -->
+                <div class="section">
+                    <h3>Change Admin Password</h3>
+                    <form id="changeAdminPassForm" class="admin-form">
+                        <input type="password" id="newAdminPass" placeholder="New Password" required>
+                        <button type="submit" class="action-btn update-btn">Update</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Device Picker Modal -->
+    <div id="devicePickerModal" class="modal hidden">
+        <div class="modal-content device-picker-content">
+            <div class="modal-header">
+                <h2>Select Device</h2>
+                <button id="closeDevicePicker" class="close-btn">&times;</button>
+            </div>
+            <div id="devicePickerBody" class="device-picker-body">
+                <!-- Categories and items will be injected here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
